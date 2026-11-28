@@ -1,0 +1,34 @@
+# Copy this to config.toml (next to this file) or ~/.jarvis/config.toml
+# and change whatever you like. Anything you leave out uses the default.
+
+[user]
+address_as = "sir"            # or "ma'am", "Connor", "boss"...
+
+[weather]
+city = ""                     # e.g. "London". Blank = detect from your IP address
+units = "celsius"             # or "fahrenheit"
+
+[voice]
+edge_voice = "en-GB-RyanNeural"   # calm British male. Try en-GB-ThomasNeural or en-GB-SoniaNeural
+rate = "-6%"                      # slower = calmer
+pitch = "-2Hz"
+
+[clap]
+sensitivity = 6.0             # raise if Jarvis wakes by accident, lower if he misses claps
+min_level = 0.04
+max_gap = 0.9                 # max seconds between the two claps
+
+[listen]
+engine = "google"             # "google" (free, online) or "whisper" (offline: pip install faster-whisper)
+language = "en-GB"
+wait_seconds = 8              # how long he waits for you to speak before dozing off
+
+[brain]
+model = ""                    # blank = your Claude Code default. "haiku" is quickest, "opus" is smartest
+web_search = true             # let Claude look up news, scores, etc.
+
+# Your own shortcuts: what you say = app name, file path, command or URL
+[apps]
+# music = "Spotify"
+# email = "https://mail.google.com"
+# notes = "/Applications/Obsidian.app"
