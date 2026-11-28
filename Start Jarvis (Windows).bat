@@ -1,6 +1,7 @@
 @echo off
 title Jarvis
 cd /d "%~dp0"
+if exist "%USERPROFILE%\.local\bin\claude.exe" set "PATH=%USERPROFILE%\.local\bin;%PATH%"
 set PY=py -3
 where py >nul 2>nul
 if errorlevel 1 set PY=python
