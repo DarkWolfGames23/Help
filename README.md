@@ -17,7 +17,18 @@ Jarvis: Very good, sir.          (back to sleep until the next double clap)
 
 Works on **macOS, Windows and Linux**.
 
-## Setup
+## The easy way
+
+1. Install **Python** from https://www.python.org/downloads/ (on Windows, tick "Add python.exe to PATH").
+2. Install **Claude Code**, then open it once and log in:
+   - Windows: open PowerShell and paste `irm https://claude.ai/install.ps1 | iex`
+   - Mac: open Terminal and paste `curl -fsSL https://claude.ai/install.sh | bash`
+   - Then type `claude`, press Enter, and log in. Close the window when done.
+3. Double-click **Start Jarvis (Windows).bat** or **Start Jarvis (Mac).command**.
+   (Mac may say it's from an unidentified developer: right-click it, choose Open, then Open.)
+4. Clap twice.
+
+## Setup (manual)
 
 1. **Python 3.11 or newer.** Check with `python3 --version` (on Windows: `py --version`).
 2. **Claude Code**, installed and logged in. Run `claude` once in a terminal and sign in. Jarvis uses that same login.
