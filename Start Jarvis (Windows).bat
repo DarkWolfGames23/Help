@@ -1,11 +1,15 @@
 @echo off
 title Jarvis
 cd /d "%~dp0"
+set PY=py -3
 where py >nul 2>nul
+if errorlevel 1 set PY=python
+%PY% --version >nul 2>nul
 if errorlevel 1 (
   echo.
-  echo Python is not installed. Get it from https://www.python.org/downloads/
-  echo During install, tick "Add python.exe to PATH". Then double-click this file again.
+  echo Python is not installed. Open PowerShell and paste:
+  echo     winget install Python.Python.3.13
+  echo Then close PowerShell and double-click this file again.
   echo.
   pause
   exit /b
@@ -22,7 +26,7 @@ if errorlevel 1 (
 )
 if not exist .venv (
   echo First time setup, this takes a minute...
-  py -3 -m venv .venv
+  %PY% -m venv .venv
 )
 call .venv\Scripts\activate.bat
 python -m pip install -q --disable-pip-version-check -r requirements.txt

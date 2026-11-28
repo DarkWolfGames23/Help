@@ -19,7 +19,9 @@ Works on **macOS, Windows and Linux**.
 
 ## The easy way
 
-1. Install **Python** from https://www.python.org/downloads/ (on Windows, tick "Add python.exe to PATH").
+1. Install **Python**:
+   - Windows: open PowerShell and paste `winget install Python.Python.3.13`
+   - Mac: download it from https://www.python.org/downloads/
 2. Install **Claude Code**, then open it once and log in:
    - Windows: open PowerShell and paste `irm https://claude.ai/install.ps1 | iex`
    - Mac: open Terminal and paste `curl -fsSL https://claude.ai/install.sh | bash`
