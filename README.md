@@ -28,7 +28,9 @@ Works on **macOS, Windows and Linux**.
    - Then type `claude`, press Enter, and log in. Close the window when done.
 3. Double-click **Start Jarvis (Windows).bat** or **Start Jarvis (Mac).command**.
    (Mac may say it's from an unidentified developer: right-click it, choose Open, then Open.)
-4. Clap twice.
+4. The Jarvis window opens. Clap twice, press **Wake**, or just type to him.
+
+The glowing circle shows what he's doing: dim blue while he's asleep, cyan while he's listening, amber while he's thinking, and bright while he's speaking.
 
 ## Setup (manual)
 
@@ -71,7 +73,8 @@ Within one conversation he remembers what you said earlier. Each time he wakes, 
 python -m jarvis --test-clap      # shows mic levels, to tune the clap sensitivity
 python -m jarvis --say "Hello"    # hear his voice
 python -m jarvis --no-clap        # press Enter to wake him instead of clapping
-python -m jarvis --text           # type instead of talking (he still speaks)
+python -m jarvis --console        # run in the terminal instead of the window
+python -m jarvis --text           # terminal, typing instead of talking (he still speaks)
 ```
 
 ## Settings

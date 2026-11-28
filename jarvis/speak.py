@@ -52,7 +52,9 @@ class Speaker:
                 except Exception as e:  # no internet, blocked connection, audio error
                     error = e
             self._edge_failures += 1
-            print(f"  (British neural voice unavailable: {error}; using the backup voice)", file=sys.stderr)
+            print(f"British voice failed: {error!r}", file=sys.stderr)  # details for the log
+            if self._edge_failures == 1:
+                print("  (The British voice can't connect right now, so I'm using the backup voice.)", file=sys.stderr)
             if self._edge_failures >= 3:
                 # Stop waiting on it for a while, then try again.
                 self._edge_retry_at = time.monotonic() + 300

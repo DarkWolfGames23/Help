@@ -31,5 +31,12 @@ if not exist .venv (
 )
 call .venv\Scripts\activate.bat
 python -m pip install -q --disable-pip-version-check -r requirements.txt
-python -m jarvis
-pause
+python -c "import tkinter" >nul 2>nul
+if errorlevel 1 (
+  python -m jarvis --console
+  pause
+  exit /b
+)
+rem Open the Jarvis window and close this black box.
+start "" ".venv\Scripts\pythonw.exe" -m jarvis
+exit

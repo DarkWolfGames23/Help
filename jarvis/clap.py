@@ -94,8 +94,8 @@ class ClapDetector:
             self.claps.clear()
 
 
-def wait_for_double_clap(cfg: dict, on_level=None) -> None:
-    """Block until a double clap is heard on the default microphone."""
+def wait_for_double_clap(cfg: dict, on_level=None, stop=None) -> bool:
+    """Block until a double clap is heard. Returns False if `stop` (a threading.Event) was set instead."""
     import numpy as np
     import sounddevice as sd
 
@@ -108,9 +108,11 @@ def wait_for_double_clap(cfg: dict, on_level=None) -> None:
     )
     with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="float32", blocksize=BLOCK) as stream:
         while True:
+            if stop is not None and stop.is_set():
+                return False
             data, _ = stream.read(BLOCK)
             level = float(np.sqrt(np.mean(np.square(data))))
             if on_level:
                 on_level(level, detector.threshold())
             if detector.feed(level, time.monotonic()):
-                return
+                return True

@@ -1,4 +1,4 @@
-"""Run Jarvis:  python -m jarvis  [--text] [--no-clap] [--test-clap] [--say TEXT]"""
+"""Run Jarvis:  python -m jarvis  [--console] [--text] [--no-clap] [--test-clap] [--say TEXT]"""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from . import config
 def main() -> None:
     ap = argparse.ArgumentParser(prog="jarvis", description="A voice assistant that wakes when you clap twice.")
     ap.add_argument("--config", help="path to a config.toml (default: ~/.jarvis/config.toml or ./config.toml)")
+    ap.add_argument("--console", action="store_true", help="run in the terminal instead of a window")
     ap.add_argument("--no-clap", action="store_true", help="wake with the Enter key instead of clapping")
     ap.add_argument("--text", action="store_true", help="type instead of talking (Jarvis still speaks)")
     ap.add_argument("--test-clap", action="store_true", help="show microphone levels to tune clap detection")
@@ -25,16 +26,29 @@ def main() -> None:
             Speaker(cfg["voice"]).say(args.say)
         elif args.test_clap:
             test_clap(cfg)
-        else:
+        elif args.console or args.text or not gui_available():
             from .assistant import Jarvis
 
             Jarvis(cfg, text_mode=args.text, use_clap=not args.no_clap).run()
+        else:
+            from .gui import main as gui_main
+
+            gui_main(cfg, use_clap=not args.no_clap)
     except KeyboardInterrupt:
         print("\nGoodbye.")
     except OSError as e:
         if "PortAudio" in str(e):
             sys.exit("PortAudio isn't installed. On Linux run: sudo apt install libportaudio2")
         raise
+
+
+def gui_available() -> bool:
+    try:
+        import tkinter  # noqa: F401
+        return True
+    except ImportError:
+        print("(tkinter isn't installed, so running in the terminal. On Linux: sudo apt install python3-tk)")
+        return False
 
 
 def test_clap(cfg: dict) -> None:

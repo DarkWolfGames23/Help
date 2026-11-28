@@ -8,7 +8,7 @@ SAMPLE_RATE = 16000
 BLOCK = 480  # 30 ms
 
 
-def record_utterance(wait_seconds: float, pause_seconds: float, max_seconds: float):
+def record_utterance(wait_seconds: float, pause_seconds: float, max_seconds: float, cancel=None, on_level=None):
     """Record from the mic until you stop talking. Returns int16 numpy audio, or None if silent."""
     import numpy as np
     import sounddevice as sd
@@ -27,8 +27,12 @@ def record_utterance(wait_seconds: float, pause_seconds: float, max_seconds: flo
         quiet = 0
         waited = 0
         while True:
+            if cancel is not None and cancel.is_set():
+                return None
             block, _ = stream.read(BLOCK)
             level = float(np.sqrt(np.mean(block.astype(np.float32) ** 2)))
+            if on_level:
+                on_level(level / 32768.0)
             if not speaking:
                 pre_roll = (pre_roll + [block.copy()])[-10:]
                 waited += 1
@@ -53,9 +57,10 @@ class Listener:
         self.engine = cfg["engine"]
         self._whisper = None
 
-    def listen(self) -> str | None:
+    def listen(self, cancel=None, on_level=None) -> str | None:
         print("  (listening…)", flush=True)
-        audio = record_utterance(self.cfg["wait_seconds"], self.cfg["pause_seconds"], self.cfg["max_seconds"])
+        audio = record_utterance(self.cfg["wait_seconds"], self.cfg["pause_seconds"], self.cfg["max_seconds"],
+                                 cancel=cancel, on_level=on_level)
         if audio is None:
             return None
         text = self._transcribe(audio)
