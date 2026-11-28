@@ -44,22 +44,33 @@ def _get_json(url: str, timeout: float = 6) -> dict:
         return json.load(r)
 
 
-def locate(cfg: dict) -> tuple[float, float, str]:
-    """Returns (latitude, longitude, place name)."""
+# Countries that use Fahrenheit day to day.
+FAHRENHEIT_COUNTRIES = {"US", "PR", "GU", "VI", "AS", "MP", "BS", "BZ", "KY", "LR", "PW", "FM", "MH"}
+
+
+def locate(cfg: dict) -> tuple[float, float, str, str]:
+    """Returns (latitude, longitude, place name, country code)."""
     if cfg.get("latitude") is not None and cfg.get("longitude") is not None:
-        return float(cfg["latitude"]), float(cfg["longitude"]), cfg.get("city") or "your area"
+        return float(cfg["latitude"]), float(cfg["longitude"]), cfg.get("city") or "your area", ""
     if cfg.get("city"):
         q = urllib.parse.urlencode({"name": cfg["city"], "count": 1})
         res = _get_json(f"https://geocoding-api.open-meteo.com/v1/search?{q}").get("results") or []
         if res:
-            return res[0]["latitude"], res[0]["longitude"], res[0]["name"]
+            return res[0]["latitude"], res[0]["longitude"], res[0]["name"], res[0].get("country_code", "")
     d = _get_json("https://ipapi.co/json/")
-    return float(d["latitude"]), float(d["longitude"]), d.get("city") or "your area"
+    return float(d["latitude"]), float(d["longitude"]), d.get("city") or "your area", d.get("country_code") or ""
+
+
+def use_fahrenheit(units: str, country: str) -> bool:
+    units = (units or "auto").lower()
+    if units == "auto":
+        return country.upper() in FAHRENHEIT_COUNTRIES
+    return units.startswith("f")
 
 
 def fetch(cfg: dict) -> dict:
-    lat, lon, place = locate(cfg)
-    fahrenheit = cfg.get("units", "celsius").lower().startswith("f")
+    lat, lon, place, country = locate(cfg)
+    fahrenheit = use_fahrenheit(cfg.get("units", "auto"), country)
     q = urllib.parse.urlencode(
         {
             "latitude": lat,

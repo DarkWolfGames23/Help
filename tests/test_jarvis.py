@@ -94,3 +94,22 @@ def test_time_of_day():
     from datetime import datetime
     assert time_of_day(datetime(2026, 1, 1, 9)) == "Good morning"
     assert time_of_day(datetime(2026, 1, 1, 20)) == "Good evening"
+
+
+def test_auto_units():
+    from jarvis.weather import use_fahrenheit
+    assert use_fahrenheit("auto", "US") and not use_fahrenheit("auto", "GB")
+    assert use_fahrenheit("fahrenheit", "GB") and not use_fahrenheit("celsius", "US")
+
+
+def test_speaker_falls_back_and_retries():
+    from jarvis.speak import Speaker
+    sp = Speaker({"edge_voice": "x", "rate": "+0%", "pitch": "+0Hz"})
+    calls = {"edge": 0, "system": 0}
+    def bad_edge(t):
+        calls["edge"] += 1
+        raise OSError("network name is no longer available")
+    sp._say_edge = bad_edge
+    sp._say_system = lambda t: calls.__setitem__("system", calls["system"] + 1)
+    sp.say("one"); sp.say("two")
+    assert calls == {"edge": 4, "system": 2}  # retried, not given up after one failure

@@ -48,7 +48,7 @@ DEFAULTS: dict = {
         "city": "",
         "latitude": None,
         "longitude": None,
-        "units": "celsius",  # or "fahrenheit"
+        "units": "auto",  # "auto" (by country), "celsius" or "fahrenheit"
     },
     "brain": {
         # Model alias or ID for Claude Code; blank uses your Claude Code default.

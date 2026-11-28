@@ -6,7 +6,7 @@ address_as = "sir"            # or "ma'am", "Connor", "boss"...
 
 [weather]
 city = ""                     # e.g. "London". Blank = detect from your IP address
-units = "celsius"             # or "fahrenheit"
+units = "auto"                # "auto" picks by country, or "celsius" / "fahrenheit"
 
 [voice]
 edge_voice = "en-GB-RyanNeural"   # calm British male. Try en-GB-ThomasNeural or en-GB-SoniaNeural

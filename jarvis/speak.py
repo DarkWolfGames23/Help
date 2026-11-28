@@ -10,6 +10,21 @@ import asyncio
 import shutil
 import subprocess
 import sys
+import time
+
+# Windows' built-in speech engine. Prefers a British voice if one is installed.
+WINDOWS_SPEAK = r"""
+Add-Type -AssemblyName System.Speech
+$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$gb = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -eq 'en-GB' } | Select-Object -First 1
+if ($gb) { $s.SelectVoice($gb.VoiceInfo.Name) }
+else {
+  $male = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Gender -eq 'Male' } | Select-Object -First 1
+  if ($male) { $s.SelectVoice($male.VoiceInfo.Name) }
+}
+$s.Rate = -1
+$s.Speak([Console]::In.ReadToEnd())
+"""
 
 
 class Speaker:
@@ -17,20 +32,30 @@ class Speaker:
         self.voice = cfg["edge_voice"]
         self.rate = cfg["rate"]
         self.pitch = cfg["pitch"]
-        self._edge_ok = True
+        self._edge_failures = 0
+        self._edge_retry_at = 0.0
 
     def say(self, text: str) -> None:
         text = text.strip()
         if not text:
             return
         print(f"Jarvis: {text}", flush=True)
-        if self._edge_ok:
-            try:
-                self._say_edge(text)
-                return
-            except Exception as e:  # no internet, missing package, audio error
-                print(f"  (neural voice unavailable: {e}; using the system voice)", file=sys.stderr)
-                self._edge_ok = False
+        if time.monotonic() >= self._edge_retry_at:
+            for attempt in range(2):  # connections sometimes drop; try twice
+                try:
+                    self._say_edge(text)
+                    self._edge_failures = 0
+                    return
+                except ImportError as e:
+                    error = e
+                    break
+                except Exception as e:  # no internet, blocked connection, audio error
+                    error = e
+            self._edge_failures += 1
+            print(f"  (British neural voice unavailable: {error}; using the backup voice)", file=sys.stderr)
+            if self._edge_failures >= 3:
+                # Stop waiting on it for a while, then try again.
+                self._edge_retry_at = time.monotonic() + 300
         self._say_system(text)
 
     # -- edge-tts ---------------------------------------------------------
@@ -60,6 +85,14 @@ class Speaker:
     def _say_system(self, text: str) -> None:
         if sys.platform == "darwin":
             subprocess.run(["say", "-v", "Daniel", "-r", "175", text])
+            return
+        if sys.platform == "win32":
+            subprocess.run(
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_SPEAK],
+                input=text, text=True, encoding="utf-8",
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
             return
         if shutil.which("espeak-ng") or shutil.which("espeak"):
             exe = shutil.which("espeak-ng") or shutil.which("espeak")
